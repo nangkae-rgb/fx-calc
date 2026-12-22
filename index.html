@@ -6,76 +6,109 @@
 <title>환율 계산기</title>
 <meta name="application-name" content="환율 계산기">
 <meta name="apple-mobile-web-app-title" content="환율 계산기">
-<meta name="theme-color" content="#0e3b43">
+<meta name="theme-color" content="#0b0b0d">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <link rel="apple-touch-icon" href="./icons/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#eef2f4;--card:#fff;--tx:#14262d;--mut:#6b7c84;--bd:#dbe3e7;--hero:#0e3b43;--hero-tx:#f2fbfa;--ok:#7fe0c8;--ac:#0e3b43;--chip:#e3ebee}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1417;--card:#162126;--tx:#e8f0f2;--mut:#8ea2aa;--bd:#25343a;--hero:#12474f;--chip:#1f2d33;--ac:#7fe0c8}}
+--bg:#0b0b0d;--card:#17171a;--row:#232327;--tx:#f5f5f7;--mut:#a7a7ad;--chip:#232327}
 html{height:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100%}
-main{max-width:480px;margin:0 auto;padding:14px 14px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.top b{font-size:17px}
+main{max-width:520px;margin:0 auto;padding:22px 18px 40px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:10px}
-.cur{margin-bottom:12px}
-.cur:last-child{margin-bottom:0}
-.cur label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;margin-bottom:6px}
-.cur label small{color:var(--mut);font-weight:400;font-size:12px}
-.amt{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font-size:28px;font-weight:700;text-align:right}
-.amt:focus{outline:2px solid var(--ac);outline-offset:1px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{background:var(--chip);border-radius:20px;padding:8px 12px;font-size:14px}
-.clear{width:100%;margin-top:10px;background:var(--chip);border-radius:14px;padding:12px;font-size:15px;font-weight:700}
-.rate-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.rate-head b{font-size:15px}
-.refresh{background:var(--chip);border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700}
-.rate-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px}
-.rate-row span{white-space:nowrap}
-.rate-row input{flex:1;min-width:0;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;font-size:16px;font-weight:700;text-align:right}
-.rate-row input:focus{outline:2px solid var(--ac);outline-offset:1px}
-.status{font-size:13px;color:var(--mut);line-height:1.5}
-.foot{font-size:12px;color:var(--mut);text-align:center;margin-top:14px;line-height:1.6}
+.head{display:flex;align-items:flex-start;gap:12px;margin:6px 2px 20px}
+.head .ico{font-size:34px;line-height:1.15}
+.head h1{font-size:27px;margin:0;font-weight:900;letter-spacing:-.5px}
+.head p{margin:3px 0 0;color:var(--mut);font-size:14px}
+.refresh{margin-left:auto;width:46px;height:46px;border-radius:50%;background:var(--row);font-size:22px;display:flex;align-items:center;justify-content:center;flex:none}
+.refresh:active{transform:rotate(40deg)}
+.card{background:var(--card);border-radius:26px;padding:16px;margin-bottom:16px}
+.cur{display:flex;align-items:center;gap:12px;background:var(--row);border:2px solid transparent;border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.cur.active{border-color:#fff}
+.cur .meta{flex:none}
+.cur .code{font-size:19px;font-weight:900}
+.cur .name{color:var(--mut);font-size:14px;margin-top:2px}
+.cur .amt-wrap{margin-left:auto;display:flex;align-items:baseline;gap:5px;min-width:0}
+.cur input{width:100%;min-width:0;font:inherit;color:var(--tx);background:none;border:0;padding:0;font-size:34px;font-weight:900;text-align:right;letter-spacing:-.5px}
+.cur input:focus{outline:none}
+.cur .unit{color:var(--mut);font-size:16px;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--chip);border-radius:999px;padding:11px 17px;font-size:15px;font-weight:700}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px}
+.card-head h2{font-size:19px;margin:0;font-weight:900}
+.pill{background:var(--row);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700}
+.rate-row{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;font-size:16px}
+.rate-row .v{font-size:18px;font-weight:900}
+.edit{display:none;border-top:1px solid #2b2b30;margin-top:6px;padding-top:12px}
+.edit.open{display:block}
+.edit-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15px}
+.edit-row span{white-space:nowrap}
+.edit-row input{flex:1;min-width:0;font:inherit;color:var(--tx);background:var(--row);border:0;border-radius:12px;padding:11px 14px;font-size:17px;font-weight:700;text-align:right}
+.edit-row input:focus{outline:2px solid #fff}
+.status{color:var(--mut);font-size:13px;line-height:1.5;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th{color:var(--mut);font-size:14px;font-weight:500;text-align:right;padding:8px 2px}
+th:first-child{text-align:left}
+td{text-align:right;padding:12px 2px;font-weight:500}
+td:first-child{text-align:left;font-weight:900}
+.foot{color:var(--mut);font-size:12px;text-align:center;line-height:1.6;margin-top:6px}
 .foot a{color:var(--mut)}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><b>환율 계산기</b></div>
-
-  <div class="card">
-    <div class="cur">
-      <label for="thb">태국 바트 <small>THB · ฿</small></label>
-      <input class="amt" id="thb" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
-    </div>
-    <div class="cur">
-      <label for="usd">달러 <small>USD · $</small></label>
-      <input class="amt" id="usd" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
-    </div>
-    <div class="cur">
-      <label for="krw">원화 <small>KRW · ₩</small></label>
-      <input class="amt" id="krw" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
-    </div>
-    <div class="chips">
-      <button class="chip" data-cur="thb" data-amt="100">฿100</button>
-      <button class="chip" data-cur="thb" data-amt="500">฿500</button>
-      <button class="chip" data-cur="thb" data-amt="1000">฿1,000</button>
-      <button class="chip" data-cur="usd" data-amt="100">$100</button>
-      <button class="chip" data-cur="krw" data-amt="10000">₩10,000</button>
-    </div>
-    <button class="clear" id="clearBtn">지우기</button>
+  <div class="head">
+    <div class="ico">💱</div>
+    <div><h1>환율 계산기</h1><p id="basis"></p></div>
+    <button class="refresh" id="refreshBtn" aria-label="환율 새로 가져오기">↻</button>
   </div>
 
   <div class="card">
-    <div class="rate-head"><b>환율</b><button class="refresh" id="refreshBtn">새로 가져오기</button></div>
-    <div class="rate-row"><span>1달러 =</span><input id="rateUsd" type="text" inputmode="decimal" autocomplete="off"><span>원</span></div>
-    <div class="rate-row"><span>1바트 =</span><input id="rateThb" type="text" inputmode="decimal" autocomplete="off"><span>원</span></div>
+    <div class="cur" data-cur="krw">
+      <div class="meta"><div class="code">KRW</div><div class="name">대한민국 원</div></div>
+      <div class="amt-wrap"><input id="krw" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">원</span></div>
+    </div>
+    <div class="cur" data-cur="thb">
+      <div class="meta"><div class="code">THB</div><div class="name">태국 바트</div></div>
+      <div class="amt-wrap"><input id="thb" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">฿</span></div>
+    </div>
+    <div class="cur" data-cur="usd">
+      <div class="meta"><div class="code">USD</div><div class="name">미국 달러</div></div>
+      <div class="amt-wrap"><input id="usd" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">$</span></div>
+    </div>
+    <div class="chips">
+      <button class="chip" id="clearBtn">× 지우기</button>
+      <button class="chip" data-amt="10000">1만원</button>
+      <button class="chip" data-amt="30000">3만원</button>
+      <button class="chip" data-amt="50000">5만원</button>
+      <button class="chip" data-amt="100000">10만원</button>
+      <button class="chip" data-amt="500000">50만원</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>적용 환율</h2><button class="pill" id="editBtn">✎ 직접 입력</button></div>
+    <div class="rate-row"><span>1 바트 (THB)</span><span class="v" id="rateThbView"></span></div>
+    <div class="rate-row"><span>1 달러 (USD)</span><span class="v" id="rateUsdView"></span></div>
+    <div class="rate-row"><span>1 달러 (USD)</span><span class="v" id="rateUsdThbView"></span></div>
+    <div class="edit" id="editBox">
+      <div class="edit-row"><span>1달러 =</span><input id="rateUsd" type="text" inputmode="decimal" autocomplete="off"><span>원</span></div>
+      <div class="edit-row"><span>1바트 =</span><input id="rateThb" type="text" inputmode="decimal" autocomplete="off"><span>원</span></div>
+      <div class="status">숫자를 바꾸고 다른 곳을 누르면 적용돼요. 오른쪽 위 ↻를 누르면 자동 환율로 돌아가요.</div>
+    </div>
     <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>자주 쓰는 바트 금액</h2></div>
+    <table>
+      <thead><tr><th>THB</th><th>KRW</th><th>USD</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
   </div>
 
   <div class="foot">환율은 하루 한 번 갱신되는 참고용이에요. 실제 환전·결제 금액과 다를 수 있어요.<br>
@@ -88,13 +121,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 function krwPerUnit(rates) {
   return { krw: 1, usd: rates.usdKrw, thb: rates.thbKrw };
 }
-// amount( from 통화 )를 to 통화로 환산
 function convert(amount, from, to, rates) {
   var per = krwPerUnit(rates);
   if (!isFinite(amount) || !(per[from] > 0) || !(per[to] > 0)) return NaN;
   return amount * per[from] / per[to];
 }
-// 입력 문자열에서 숫자만 뽑기 (쉼표 허용, 소수점 하나만)
 function parseAmount(text) {
   if (text == null) return NaN;
   var cleaned = String(text).replace(/,/g, "").replace(/[^0-9.]/g, "");
@@ -103,7 +134,6 @@ function parseAmount(text) {
   if (cleaned === "" || cleaned === ".") return NaN;
   return parseFloat(cleaned);
 }
-// 통화별 표시 형식: 원화는 정수, 바트·달러는 소수점 둘째 자리까지
 function formatAmount(value, cur) {
   if (!isFinite(value)) return "";
   var digits = cur === "krw" ? 0 : 2;
@@ -114,7 +144,7 @@ function formatAmount(value, cur) {
 var STORE_KEY = "fx-calc-rates-v1";
 var DEFAULT_RATES = { usdKrw: 1400, thbKrw: 40, updatedAt: null, source: "default" };
 var rates = loadRates();
-var lastEdited = "thb"; // 마지막으로 입력한 통화 (환율이 바뀌면 이 금액 기준으로 다시 계산)
+var lastEdited = "krw";
 
 function loadRates() {
   try {
@@ -131,50 +161,74 @@ function saveRates() {
 }
 
 var fields = {
+  krw: document.getElementById("krw"),
   thb: document.getElementById("thb"),
-  usd: document.getElementById("usd"),
-  krw: document.getElementById("krw")
+  usd: document.getElementById("usd")
 };
 var rateUsdEl = document.getElementById("rateUsd");
 var rateThbEl = document.getElementById("rateThb");
 var statusEl = document.getElementById("status");
+var basisEl = document.getElementById("basis");
 
-// 입력한 통화를 기준으로 나머지 두 칸을 채움
+function markActive(cur) {
+  document.querySelectorAll(".cur").forEach(function (el) {
+    el.classList.toggle("active", el.getAttribute("data-cur") === cur);
+  });
+}
 function recalcFrom(cur) {
   lastEdited = cur;
+  markActive(cur);
   var amount = parseAmount(fields[cur].value);
-  ["thb", "usd", "krw"].forEach(function (other) {
+  ["krw", "thb", "usd"].forEach(function (other) {
     if (other === cur) return;
     fields[other].value = isFinite(amount) ? formatAmount(convert(amount, cur, other, rates), other) : "";
   });
 }
 function recalcCurrent() {
-  if (parseAmount(fields[lastEdited].value) === parseAmount(fields[lastEdited].value)) {
-    recalcFrom(lastEdited);
-  }
+  if (isFinite(parseAmount(fields[lastEdited].value))) recalcFrom(lastEdited);
+  renderTable();
 }
 
 Object.keys(fields).forEach(function (cur) {
   fields[cur].addEventListener("input", function () { recalcFrom(cur); });
-  // 칸을 누르면 전체 선택돼서 바로 새로 입력할 수 있게
-  fields[cur].addEventListener("focus", function () { fields[cur].select(); });
+  fields[cur].addEventListener("focus", function () { markActive(cur); fields[cur].select(); });
   fields[cur].addEventListener("click", function () { fields[cur].select(); });
-});
-
-document.querySelectorAll(".chip").forEach(function (chip) {
-  chip.addEventListener("click", function () {
-    var cur = chip.getAttribute("data-cur");
-    fields[cur].value = formatAmount(parseFloat(chip.getAttribute("data-amt")), cur);
-    recalcFrom(cur);
+  document.querySelector('.cur[data-cur="' + cur + '"]').addEventListener("click", function (e) {
+    if (e.target !== fields[cur]) fields[cur].focus();
   });
 });
 
+// 빠른 버튼: 원화 금액을 KRW 칸에 넣음
+document.querySelectorAll(".chip[data-amt]").forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    fields.krw.value = formatAmount(parseFloat(chip.getAttribute("data-amt")), "krw");
+    recalcFrom("krw");
+  });
+});
 document.getElementById("clearBtn").addEventListener("click", function () {
   Object.keys(fields).forEach(function (cur) { fields[cur].value = ""; });
-  fields.thb.focus();
+  markActive("krw");
+  fields.krw.focus();
 });
 
-// 환율 직접 수정
+// 자주 쓰는 바트 금액 표 (현재 환율로 실시간 계산)
+var TABLE_AMOUNTS = [50, 100, 300, 500, 1000, 3000, 5000, 10000];
+function renderTable() {
+  var html = "";
+  TABLE_AMOUNTS.forEach(function (thb) {
+    var krw = convert(thb, "thb", "krw", rates);
+    var usd = convert(thb, "thb", "usd", rates);
+    html += "<tr><td>" + thb.toLocaleString("ko-KR") + "฿</td>" +
+      "<td>" + formatAmount(krw, "krw") + "원</td>" +
+      "<td>$" + usd.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "</td></tr>";
+  });
+  document.getElementById("tableBody").innerHTML = html;
+}
+
+// 환율 직접 입력
+document.getElementById("editBtn").addEventListener("click", function () {
+  document.getElementById("editBox").classList.toggle("open");
+});
 function bindRateInput(el, key) {
   el.addEventListener("focus", function () { el.select(); });
   el.addEventListener("click", function () { el.select(); });
@@ -188,32 +242,42 @@ function bindRateInput(el, key) {
       showRates();
       recalcCurrent();
     } else {
-      showRates(); // 잘못된 입력이면 원래 값으로 되돌림
+      showRates();
     }
   });
 }
 bindRateInput(rateUsdEl, "usdKrw");
 bindRateInput(rateThbEl, "thbKrw");
 
+function fmtRate(v) {
+  return v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 function showRates() {
+  document.getElementById("rateThbView").textContent = fmtRate(rates.thbKrw) + "원";
+  document.getElementById("rateUsdView").textContent = fmtRate(rates.usdKrw) + "원";
+  document.getElementById("rateUsdThbView").textContent = fmtRate(convert(1, "usd", "thb", rates)) + "฿";
   rateUsdEl.value = rates.usdKrw.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
   rateThbEl.value = rates.thbKrw.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
   var when = rates.updatedAt ? new Date(rates.updatedAt) : null;
-  var whenText = when && !isNaN(when)
-    ? when.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })
+  var dateText = when && !isNaN(when)
+    ? when.getFullYear() + "-" + String(when.getMonth() + 1).padStart(2, "0") + "-" + String(when.getDate()).padStart(2, "0")
     : null;
   if (rates.source === "auto") {
-    statusEl.textContent = "자동 환율 · " + whenText + " 기준";
+    basisEl.textContent = dateText + " 기준 · 자동 환율";
+    statusEl.textContent = "";
   } else if (rates.source === "manual") {
-    statusEl.textContent = "직접 입력한 환율 · " + whenText + " 입력. 새로 가져오기를 누르면 자동 환율로 바뀌어요.";
+    basisEl.textContent = dateText + " 기준 · 직접 입력 환율";
+    statusEl.textContent = "";
   } else if (rates.source === "saved") {
-    statusEl.textContent = "인터넷 연결이 안 돼서 마지막으로 저장한 환율(" + whenText + " 기준)을 쓰고 있어요.";
+    basisEl.textContent = dateText + " 기준 · 저장된 환율";
+    statusEl.textContent = "인터넷 연결이 안 돼서 마지막으로 저장한 환율을 쓰고 있어요.";
   } else {
+    basisEl.textContent = "예시 환율";
     statusEl.textContent = "아직 환율을 가져오지 못해서 예시 환율(1달러 1,400원, 1바트 40원)로 계산 중이에요. 인터넷이 되면 자동으로 가져와요.";
   }
+  renderTable();
 }
 
-// 무료 공개 API에서 환율 가져오기 (키 불필요, 하루 한 번 갱신)
 function fetchRates() {
   return fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
     .then(function (res) {
@@ -235,14 +299,15 @@ function fetchRates() {
       recalcCurrent();
     })
     .catch(function () {
-      // 실패하면 저장된 환율 유지, 그 사실을 표시
       if (rates.source === "auto") rates.source = "saved";
       showRates();
     });
 }
 document.getElementById("refreshBtn").addEventListener("click", fetchRates);
 
+fields.krw.value = formatAmount(10000, "krw");
 showRates();
+recalcFrom("krw");
 fetchRates();
 
 if ("serviceWorker" in navigator) {

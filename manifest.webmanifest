@@ -1,1 +1,1 @@
-{"background_color":"#0e3b43","description":"태국 바트·달러·원화 환율 계산기","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"./icons/icon.svg","type":"image/svg+xml"}],"lang":"ko","name":"환율 계산기","scope":"./","short_name":"환율 계산기","start_url":"./","theme_color":"#0e3b43"}
+{"background_color":"#0b0b0d","description":"태국 바트·달러·원화 환율 계산기","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"./icons/icon.svg","type":"image/svg+xml"}],"lang":"ko","name":"환율 계산기","scope":"./","short_name":"환율 계산기","start_url":"./","theme_color":"#0b0b0d"}
