@@ -1,6 +1,6 @@
 // 환율 계산기 오프라인 지원
 // 앱을 고칠 때마다 아래 버전 숫자를 올리면 폰이 새 파일을 받아옵니다.
-var CACHE = "fx-calc-v4";
+var CACHE = "fx-calc-v5";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
 
 self.addEventListener("install", function (e) {
