@@ -34,7 +34,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .cur .amt-wrap{margin-left:auto;display:flex;align-items:baseline;gap:5px;min-width:0}
 .cur input{width:100%;min-width:0;font:inherit;color:var(--tx);background:none;border:0;padding:0;font-size:34px;font-weight:900;text-align:right;letter-spacing:-.5px}
 .cur input:focus{outline:none}
-#vnd{font-size:28px}
 .cur .unit{color:var(--mut);font-size:16px;font-weight:700}
 .cur:last-child{margin-bottom:0}
 .card-head{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px}
@@ -79,10 +78,6 @@ td:first-child{text-align:left;font-weight:900}
       <div class="meta"><div class="code">USD</div><div class="name">미국 달러</div></div>
       <div class="amt-wrap"><input id="usd" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">$</span></div>
     </div>
-    <div class="cur" data-cur="vnd">
-      <div class="meta"><div class="code">VND</div><div class="name">베트남 동</div></div>
-      <div class="amt-wrap"><input id="vnd" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">동</span></div>
-    </div>
   </div>
 
   <div class="card">
@@ -90,11 +85,9 @@ td:first-child{text-align:left;font-weight:900}
     <div class="rate-row"><span>1 바트 (THB)</span><span class="v" id="rateThbView"></span></div>
     <div class="rate-row"><span>1 달러 (USD)</span><span class="v" id="rateUsdView"></span></div>
     <div class="rate-row"><span>1 달러 (USD)</span><span class="v" id="rateUsdThbView"></span></div>
-    <div class="rate-row"><span>10,000 동 (VND)</span><span class="v" id="rateVndView"></span></div>
     <div class="edit" id="editBox">
       <div class="edit-row"><span>1달러 =</span><input id="rateUsd" type="text" inputmode="decimal" autocomplete="off"><span>원</span></div>
       <div class="edit-row"><span>1바트 =</span><input id="rateThb" type="text" inputmode="decimal" autocomplete="off"><span>원</span></div>
-      <div class="edit-row"><span>10,000동 =</span><input id="rateVnd" type="text" inputmode="decimal" autocomplete="off"><span>원</span></div>
       <div class="status">숫자를 바꾸고 다른 곳을 누르면 적용돼요. 오른쪽 위 ↻를 누르면 자동 환율로 돌아가요.</div>
     </div>
     <div class="status" id="status"></div>
@@ -114,9 +107,9 @@ td:first-child{text-align:left;font-weight:900}
 <script>
 "use strict";
 /*CALC-START*/
-// 환율: 1달러가 몇 원인지(usdKrw), 1바트가 몇 원인지(thbKrw), 1동이 몇 원인지(vndKrw)
+// 환율: 1달러가 몇 원인지(usdKrw), 1바트가 몇 원인지(thbKrw)
 function krwPerUnit(rates) {
-  return { krw: 1, usd: rates.usdKrw, thb: rates.thbKrw, vnd: rates.vndKrw };
+  return { krw: 1, usd: rates.usdKrw, thb: rates.thbKrw };
 }
 function convert(amount, from, to, rates) {
   var per = krwPerUnit(rates);
@@ -133,13 +126,13 @@ function parseAmount(text) {
 }
 function formatAmount(value, cur) {
   if (!isFinite(value)) return "";
-  var digits = (cur === "krw" || cur === "vnd") ? 0 : 2;
+  var digits = (cur === "krw") ? 0 : 2;
   return value.toLocaleString("ko-KR", { minimumFractionDigits: 0, maximumFractionDigits: digits });
 }
 /*CALC-END*/
 
 var STORE_KEY = "fx-calc-rates-v1";
-var DEFAULT_RATES = { usdKrw: 1400, thbKrw: 40, vndKrw: 1400 / 26000, updatedAt: null, source: "default" };
+var DEFAULT_RATES = { usdKrw: 1400, thbKrw: 40, updatedAt: null, source: "default" };
 var rates = loadRates();
 var lastEdited = "thb";
 
@@ -149,7 +142,7 @@ function loadRates() {
     if (raw) {
       var saved = JSON.parse(raw);
       if (saved && saved.usdKrw > 0 && saved.thbKrw > 0) {
-        if (!(saved.vndKrw > 0)) saved.vndKrw = saved.usdKrw / 26000; // 옛 저장값에 동 환율이 없으면 추정
+        delete saved.vndKrw; // 옛 저장값에 동 환율이 남아 있어도 무시
         return saved;
       }
     }
@@ -163,12 +156,10 @@ function saveRates() {
 var fields = {
   thb: document.getElementById("thb"),
   krw: document.getElementById("krw"),
-  usd: document.getElementById("usd"),
-  vnd: document.getElementById("vnd")
+  usd: document.getElementById("usd")
 };
 var rateUsdEl = document.getElementById("rateUsd");
 var rateThbEl = document.getElementById("rateThb");
-var rateVndEl = document.getElementById("rateVnd");
 var statusEl = document.getElementById("status");
 var basisEl = document.getElementById("basis");
 
@@ -181,7 +172,7 @@ function recalcFrom(cur) {
   lastEdited = cur;
   markActive(cur);
   var amount = parseAmount(fields[cur].value);
-  ["thb", "krw", "usd", "vnd"].forEach(function (other) {
+  ["thb", "krw", "usd"].forEach(function (other) {
     if (other === cur) return;
     fields[other].value = isFinite(amount) ? formatAmount(convert(amount, cur, other, rates), other) : "";
   });
@@ -238,7 +229,6 @@ function bindRateInput(el, key, factor) {
 }
 bindRateInput(rateUsdEl, "usdKrw");
 bindRateInput(rateThbEl, "thbKrw");
-bindRateInput(rateVndEl, "vndKrw", 10000); // 입력칸은 10,000동 기준 원화
 
 function fmtRate(v) {
   return v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -247,10 +237,8 @@ function showRates() {
   document.getElementById("rateThbView").textContent = fmtRate(rates.thbKrw) + "원";
   document.getElementById("rateUsdView").textContent = fmtRate(rates.usdKrw) + "원";
   document.getElementById("rateUsdThbView").textContent = fmtRate(convert(1, "usd", "thb", rates)) + "฿";
-  document.getElementById("rateVndView").textContent = fmtRate(rates.vndKrw * 10000) + "원";
   rateUsdEl.value = rates.usdKrw.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
   rateThbEl.value = rates.thbKrw.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
-  rateVndEl.value = (rates.vndKrw * 10000).toLocaleString("ko-KR", { maximumFractionDigits: 2 });
   var when = rates.updatedAt ? new Date(rates.updatedAt) : null;
   var dateText = when && !isNaN(when)
     ? when.getFullYear() + "-" + String(when.getMonth() + 1).padStart(2, "0") + "-" + String(when.getDate()).padStart(2, "0")
@@ -266,7 +254,7 @@ function showRates() {
     statusEl.textContent = "인터넷 연결이 안 돼서 마지막으로 저장한 환율을 쓰고 있어요.";
   } else {
     basisEl.textContent = "예시 환율";
-    statusEl.textContent = "아직 환율을 가져오지 못해서 예시 환율(1달러 1,400원, 1바트 40원, 10,000동 약 538원)로 계산 중이에요. 인터넷이 되면 자동으로 가져와요.";
+    statusEl.textContent = "아직 환율을 가져오지 못해서 예시 환율(1달러 1,400원, 1바트 40원)로 계산 중이에요. 인터넷이 되면 자동으로 가져와요.";
   }
   renderTable();
 }
@@ -279,12 +267,11 @@ function fetchRates() {
     })
     .then(function (data) {
       if (!data || data.result !== "success" || !data.rates) throw new Error("bad data");
-      var krw = data.rates.KRW, thb = data.rates.THB, vnd = data.rates.VND;
-      if (!(krw > 0) || !(thb > 0) || !(vnd > 0)) throw new Error("missing rates");
+      var krw = data.rates.KRW, thb = data.rates.THB;
+      if (!(krw > 0) || !(thb > 0)) throw new Error("missing rates");
       rates = {
         usdKrw: krw,
         thbKrw: krw / thb,
-        vndKrw: krw / vnd,
         updatedAt: data.time_last_update_utc ? new Date(data.time_last_update_utc).toISOString() : new Date().toISOString(),
         source: "auto"
       };
